@@ -304,7 +304,16 @@ impl SwiftLinker {
             // --triple there instead. macOS (host == target) is unaffected and
             // keeps the legacy path.
             let xcode27 = xcode_major_version().map(|v| v >= 27).unwrap_or(false);
-            let cross_compiling = !matches!(rust_target.os, RustTargetOS::MacOS);
+            // A macOS target on a host of another arch (x86_64-apple-darwin on
+            // Apple Silicon, as in universal builds) is a cross build too: on
+            // Xcode 27 the host --arch would otherwise win over the -target
+            // override and the package would build for the host arch.
+            let target_arch = match rust_target.arch.as_str() {
+                "aarch64" => "arm64",
+                arch => arch,
+            };
+            let cross_compiling =
+                !matches!(rust_target.os, RustTargetOS::MacOS) || arch != target_arch;
             let use_triple = cross_compiling && xcode27;
 
             // Xcode 27 SDKs reject iOS deployment targets below 15

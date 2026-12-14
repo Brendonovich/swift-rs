@@ -69,6 +69,10 @@ fn build() {
 
 With those steps completed, you should be ready to start using Swift code from Rust!
 
+To pass extra arguments to `swift build` without changing `build.rs`, set `SWIFT_RS_BUILD_ARGS`.
+They are split on whitespace and appended to the command, for example
+`SWIFT_RS_BUILD_ARGS="--disable-sandbox -Xswiftc -external-plugin-path -Xswiftc <path>"`.
+
 If you experience the error `dyld[16008]: Library not loaded: @rpath/libswiftCore.dylib`
 when using `swift-rs` with [Tauri](https://tauri.app) ensure you have set your
 [Tauri minimum system version](https://tauri.app/v1/guides/building/macos#setting-a-minimum-system-version)

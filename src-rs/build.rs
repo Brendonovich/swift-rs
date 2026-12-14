@@ -265,6 +265,11 @@ impl SwiftLinker {
 
         link_clang_rt(&rust_target);
 
+        // Extra `swift build` arguments for builds that can't edit the dependent's
+        // build.rs, such as distro packaging. Split on whitespace, no quoting.
+        println!("cargo:rerun-if-env-changed=SWIFT_RS_BUILD_ARGS");
+        let extra_args = env::var("SWIFT_RS_BUILD_ARGS").unwrap_or_default();
+
         for package in self.packages {
             let package_path =
                 Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join(&package.path);
@@ -342,7 +347,8 @@ impl SwiftLinker {
 
             command
                 .args(["-Xcc", &format!("--target={swift_target_triple}")])
-                .args(["-Xcxx", &format!("--target={swift_target_triple}")]);
+                .args(["-Xcxx", &format!("--target={swift_target_triple}")])
+                .args(extra_args.split_whitespace());
 
             println!("Command `{command:?}`");
 
